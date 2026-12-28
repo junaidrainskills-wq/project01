@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { Clock, Flame, LogOut } from "lucide-react";
+import { Clock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "@/app/auth/actions";
+import { AppHeader } from "@/components/app-header";
 import {
   buildLogsLookup,
   computeHabitStats,
@@ -13,7 +13,7 @@ import {
 import type { Habit, HabitLog, HabitStats } from "@/lib/types";
 import { InsightCards } from "@/components/insight-cards";
 import { HabitList } from "@/components/habit-list";
-import { Button } from "@/components/ui/button";
+import { RealtimeSync } from "@/components/realtime-sync";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -124,10 +124,13 @@ async function DashboardContent() {
             weekly momentum.
           </p>
         </div>
-        <Badge variant="secondary" className="gap-1">
-          <Clock className="size-3" />
-          {todayIso} · {timezone}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <RealtimeSync userId={user.id} tables={["habits", "habit_logs"]} />
+          <Badge variant="secondary" className="gap-1">
+            <Clock className="size-3" />
+            {todayIso} · {timezone}
+          </Badge>
+        </div>
       </div>
 
       {loadError ? (
@@ -154,25 +157,7 @@ async function DashboardContent() {
 export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-muted/30">
-      <header className="border-b bg-background">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Flame className="size-4" />
-            </div>
-            <span className="text-lg font-semibold tracking-tight">
-              Smart Habit Tracker
-            </span>
-          </div>
-
-          <form action={signOut}>
-            <Button variant="outline" size="sm" type="submit">
-              <LogOut className="mr-2 size-4" />
-              Sign out
-            </Button>
-          </form>
-        </div>
-      </header>
+      <AppHeader activeTab="habits" />
 
       <main className="mx-auto max-w-4xl px-4 py-8">
         <Suspense fallback={<DashboardSkeleton />}>
