@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Badge } from "@/components/ui/badge";
 
 type RealtimeTable = "habits" | "habit_logs" | "user_files";
 
@@ -13,7 +12,7 @@ type RealtimeSyncProps = {
 };
 
 /**
- * Subscribes to Supabase Realtime (`postgres_changes`) for the current user's rows.
+ * Subscribes silently to Supabase Realtime (`postgres_changes`) for the current user's rows.
  * - Explicitly attaches the session JWT via `realtime.setAuth()` so RLS evaluates
  *   `auth.uid()` correctly on the WebSocket connection.
  * - Uses a unique channel name per mount so multiple tabs & React StrictMode
@@ -23,7 +22,6 @@ type RealtimeSyncProps = {
  */
 export function RealtimeSync({ userId, tables }: RealtimeSyncProps) {
   const router = useRouter();
-  const [isLive, setIsLive] = useState(false);
   const tableKey = tables.join(",");
 
   useEffect(() => {
@@ -73,11 +71,7 @@ export function RealtimeSync({ userId, tables }: RealtimeSyncProps) {
         );
       }
 
-      activeChannel = channel.subscribe((status) => {
-        if (!isCancelled) {
-          setIsLive(status === "SUBSCRIBED");
-        }
-      });
+      activeChannel = channel.subscribe();
     }
 
     void setup();
@@ -91,22 +85,5 @@ export function RealtimeSync({ userId, tables }: RealtimeSyncProps) {
     };
   }, [userId, tableKey, router]);
 
-  return (
-    <Badge
-      variant="outline"
-      className="gap-1.5 text-xs font-normal"
-      title={
-        isLive
-          ? "Connected to Supabase Realtime — changes sync live across tabs"
-          : "Connecting to Supabase Realtime..."
-      }
-    >
-      <span
-        className={`block size-2 rounded-full ${
-          isLive ? "animate-pulse bg-emerald-500" : "bg-muted-foreground/50"
-        }`}
-      />
-      {isLive ? "Live" : "Connecting"}
-    </Badge>
-  );
+  return null;
 }

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { Clock } from "lucide-react";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/app-header";
 import {
@@ -13,35 +13,41 @@ import {
 import type { Habit, HabitLog, HabitStats } from "@/lib/types";
 import { InsightCards } from "@/components/insight-cards";
 import { HabitList } from "@/components/habit-list";
+import { HabitAssistant } from "@/components/habit-assistant";
 import { RealtimeSync } from "@/components/realtime-sync";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 
+function formatReadableDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  if (!year || !month || !day) return isoDate;
+  const date = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <div className="h-7 w-44 animate-pulse rounded-md bg-muted" />
-        <div className="h-4 w-72 animate-pulse rounded-md bg-muted" />
+    <div className="space-y-8">
+      <div className="flex items-end justify-between gap-4">
+        <div className="space-y-2">
+          <div className="h-4 w-32 animate-pulse rounded bg-muted" />
+          <div className="h-8 w-48 animate-pulse rounded-md bg-muted" />
+        </div>
+        <div className="h-4 w-12 animate-pulse rounded bg-muted" />
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="h-24 animate-pulse rounded-2xl border bg-card" />
+      <div className="space-y-2.5">
         {[0, 1, 2].map((i) => (
-          <Card key={i}>
-            <CardContent className="h-20 animate-pulse py-4" />
-          </Card>
-        ))}
-      </div>
-      <div className="space-y-3">
-        {[0, 1].map((i) => (
-          <Card key={i}>
-            <CardContent className="h-24 animate-pulse py-4" />
-          </Card>
+          <div key={i} className="h-20 animate-pulse rounded-xl border bg-card" />
         ))}
       </div>
     </div>
@@ -49,6 +55,7 @@ function DashboardSkeleton() {
 }
 
 async function DashboardContent() {
+  await connection();
   const supabase = await createClient();
 
   // Re-verify the user on the server (never trust client-only state)
@@ -111,27 +118,19 @@ async function DashboardContent() {
   );
 
   const loadError = habitsError?.message ?? logsError?.message ?? null;
+  const readableDate = formatReadableDate(todayIso);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Hi, {displayName}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Check off today&apos;s habits, track your streaks, and review your
-            weekly momentum.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <RealtimeSync userId={user.id} tables={["habits", "habit_logs"]} />
-          <Badge variant="secondary" className="gap-1">
-            <Clock className="size-3" />
-            {todayIso} · {timezone}
-          </Badge>
-        </div>
+    <div className="space-y-8">
+      <div className="space-y-1">
+        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          {readableDate}
+        </p>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight">
+          Hi, {displayName}
+        </h1>
       </div>
+      <RealtimeSync userId={user.id} tables={["habits", "habit_logs"]} />
 
       {loadError ? (
         <Card className="border-destructive/30 bg-destructive/5">
@@ -156,14 +155,15 @@ async function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <div className="min-h-screen bg-muted/30">
+    <div className="min-h-screen bg-background">
       <AppHeader activeTab="habits" />
 
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
         <Suspense fallback={<DashboardSkeleton />}>
           <DashboardContent />
         </Suspense>
       </main>
+      <HabitAssistant />
     </div>
   );
 }

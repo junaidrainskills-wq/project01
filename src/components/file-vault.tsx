@@ -22,14 +22,6 @@ import {
 } from "@/app/files/actions";
 import type { UserFileWithUrl } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -193,28 +185,27 @@ export function FileVault({ userId, files }: FileVaultProps) {
           setIsDragging(false);
           void handleFiles(e.dataTransfer.files);
         }}
-        className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
+        className={`flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-10 text-center transition-all duration-150 ${
           isDragging
-            ? "border-primary bg-primary/5"
-            : "border-border bg-background hover:border-primary/50"
+            ? "scale-[1.005] border-primary bg-accent/60"
+            : "border-border bg-card hover:border-primary/50"
         }`}
       >
-        <div className="flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+        <div className="flex size-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
           {isUploading ? (
-            <Loader2 className="size-6 animate-spin text-primary" />
+            <Loader2 className="size-5 animate-spin text-primary" />
           ) : (
-            <UploadCloud className="size-6" />
+            <UploadCloud className="size-5" />
           )}
         </div>
 
-        <p className="mt-3 text-sm font-medium">
+        <p className="mt-3 font-medium">
           {isUploading
             ? "Uploading to your private vault..."
-            : "Drag & drop files here, or browse"}
+            : "Drop files here, or browse"}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Images, videos, PDFs, or any file up to 50 MB. Stored privately in{" "}
-          <code>user-files</code> under your user folder.
+          Images, videos, PDFs, or any file up to 50 MB.
         </p>
 
         <input
@@ -229,7 +220,7 @@ export function FileVault({ userId, files }: FileVaultProps) {
         <Button
           type="button"
           size="sm"
-          className="mt-4"
+          className="mt-4 rounded-xl"
           disabled={isUploading}
           onClick={() => inputRef.current?.click()}
         >
@@ -241,24 +232,22 @@ export function FileVault({ userId, files }: FileVaultProps) {
       {error && (
         <p
           role="alert"
-          className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          className="rounded-xl border border-destructive/25 bg-destructive/8 px-3.5 py-2.5 text-sm text-destructive"
         >
           {error}
         </p>
       )}
 
       {files.length === 0 ? (
-        <Card className="border-dashed">
-          <CardHeader className="items-center text-center">
-            <CardTitle className="text-base">No files uploaded yet</CardTitle>
-            <CardDescription className="max-w-sm">
-              Upload an image, video, or PDF above — then check{" "}
-              <strong>Supabase Dashboard → Storage → user-files</strong> to see
-              it stored inside your private <code>{userId.slice(0, 8)}…/</code>{" "}
-              folder.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/50 px-6 py-10 text-center">
+          <h2 className="font-heading text-base font-semibold">
+            Your vault is empty
+          </h2>
+          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+            Files you upload are stored privately and only accessible with your
+            account.
+          </p>
+        </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {files.map((file) => {
@@ -266,97 +255,95 @@ export function FileVault({ userId, files }: FileVaultProps) {
             const isBusy = isPending && busyFileId === file.id;
 
             return (
-              <Card key={file.id} className="overflow-hidden">
-                <CardContent className="flex flex-col gap-3 p-4">
-                  <div className="flex items-start gap-3">
-                    {category === "image" && file.signedUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={file.signedUrl}
-                        alt={file.file_name}
-                        className="size-12 shrink-0 rounded-lg border object-cover"
-                      />
-                    ) : (
-                      <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                        {category === "image" ? (
-                          <ImageIcon className="size-5" />
-                        ) : category === "video" ? (
-                          <Film className="size-5" />
-                        ) : category === "pdf" ? (
-                          <FileText className="size-5" />
-                        ) : (
-                          <FileIcon className="size-5" />
-                        )}
-                      </div>
-                    )}
+              <div
+                key={file.id}
+                className="flex flex-col justify-between gap-3 rounded-2xl border border-border/80 bg-card p-4 transition-all hover:border-border hover:shadow-2xs"
+              >
+                <div className="flex items-start gap-3">
+                  {category === "image" && file.signedUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={file.signedUrl}
+                      alt={file.file_name}
+                      className="size-12 shrink-0 rounded-xl border object-cover"
+                    />
+                  ) : (
+                    <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                      {category === "image" ? (
+                        <ImageIcon className="size-5" />
+                      ) : category === "video" ? (
+                        <Film className="size-5" />
+                      ) : category === "pdf" ? (
+                        <FileText className="size-5" />
+                      ) : (
+                        <FileIcon className="size-5" />
+                      )}
+                    </div>
+                  )}
 
-                    <div className="min-w-0 flex-1">
-                      <p
-                        className="truncate text-sm font-medium leading-tight"
-                        title={file.file_name}
-                      >
-                        {file.file_name}
-                      </p>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                        <Badge
-                          variant="secondary"
-                          className="text-[11px] font-normal uppercase"
-                        >
-                          {category}
-                        </Badge>
-                        <span className="text-xs text-muted-foreground">
-                          {formatBytes(file.size_bytes)}
-                        </span>
-                      </div>
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className="truncate text-sm font-medium leading-snug"
+                      title={file.file_name}
+                    >
+                      {file.file_name}
+                    </p>
+                    <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                      <span className="uppercase">{category}</span>
+                      <span>·</span>
+                      <span className="tabular-nums">
+                        {formatBytes(file.size_bytes)}
+                      </span>
                     </div>
                   </div>
+                </div>
 
-                  <div className="flex items-center justify-end gap-1.5 border-t pt-2.5">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={isBusy}
-                      onClick={() => handleOpen(file)}
-                    >
-                      {isBusy ? (
-                        <Loader2 className="mr-1.5 size-3.5 animate-spin" />
-                      ) : category === "image" || category === "video" ? (
-                        <Eye className="mr-1.5 size-3.5" />
-                      ) : (
-                        <ExternalLink className="mr-1.5 size-3.5" />
-                      )}
-                      {category === "image" || category === "video"
-                        ? "Preview"
-                        : "Open"}
-                    </Button>
+                <div className="flex items-center justify-end gap-1 border-t border-border/60 pt-2.5">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 rounded-lg px-2.5 text-xs"
+                    disabled={isBusy}
+                    onClick={() => handleOpen(file)}
+                  >
+                    {isBusy ? (
+                      <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+                    ) : category === "image" || category === "video" ? (
+                      <Eye className="mr-1.5 size-3.5" />
+                    ) : (
+                      <ExternalLink className="mr-1.5 size-3.5" />
+                    )}
+                    {category === "image" || category === "video"
+                      ? "Preview"
+                      : "Open"}
+                  </Button>
 
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8"
-                      disabled={isBusy}
-                      onClick={() => handleDownload(file)}
-                      aria-label={`Download ${file.file_name}`}
-                    >
-                      <Download className="size-4" />
-                    </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-8 rounded-lg text-muted-foreground hover:text-foreground"
+                    disabled={isBusy}
+                    onClick={() => handleDownload(file)}
+                    aria-label={`Download ${file.file_name}`}
+                  >
+                    <Download className="size-4" />
+                  </Button>
 
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8 text-destructive hover:text-destructive"
-                      disabled={isBusy}
-                      onClick={() => setDeletingFile(file)}
-                      aria-label={`Delete ${file.file_name}`}
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-8 rounded-lg text-muted-foreground hover:text-destructive"
+                    disabled={isBusy}
+                    onClick={() => setDeletingFile(file)}
+                    aria-label={`Delete ${file.file_name}`}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              </div>
             );
           })}
         </div>
@@ -374,7 +361,7 @@ export function FileVault({ userId, files }: FileVaultProps) {
               {previewFile?.file.file_name}
             </DialogTitle>
             <DialogDescription>
-              Served via a private, 1-hour signed URL from Supabase Storage.
+              Served via a private, 1-hour signed link.
             </DialogDescription>
           </DialogHeader>
           {previewFile &&
@@ -383,7 +370,7 @@ export function FileVault({ userId, files }: FileVaultProps) {
               <img
                 src={previewFile.url}
                 alt={previewFile.file.file_name}
-                className="max-h-[65vh] w-full rounded-lg object-contain"
+                className="max-h-[65vh] w-full rounded-xl object-contain"
               />
             )}
           {previewFile &&
@@ -391,7 +378,7 @@ export function FileVault({ userId, files }: FileVaultProps) {
               <video
                 src={previewFile.url}
                 controls
-                className="max-h-[65vh] w-full rounded-lg bg-black"
+                className="max-h-[65vh] w-full rounded-xl bg-black"
               />
             )}
         </DialogContent>
@@ -407,12 +394,11 @@ export function FileVault({ userId, files }: FileVaultProps) {
           <DialogHeader>
             <DialogTitle>Delete file permanently?</DialogTitle>
             <DialogDescription>
-              Removes{" "}
+              This permanently removes{" "}
               <span className="font-medium text-foreground">
                 {deletingFile?.file_name}
               </span>{" "}
-              from both <code>storage.objects</code> and{" "}
-              <code>public.user_files</code>.
+              from your private vault.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

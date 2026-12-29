@@ -48,39 +48,39 @@ export function AuthForm({ mode }: AuthFormProps) {
   );
 
   return (
-    <Card className="w-full max-w-md shadow-sm">
-      <CardHeader className="space-y-2 text-center">
-        <div className="mx-auto flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-          <Flame className="size-5" />
+    <Card className="w-full max-w-sm rounded-2xl border-border/80 shadow-sm">
+      <CardHeader className="space-y-3 pb-4 text-center">
+        <div className="mx-auto flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+          <Flame className="size-5" strokeWidth={2.25} />
         </div>
-        <CardTitle className="text-2xl tracking-tight">
-          {isSignup ? "Create your account" : "Welcome back"}
-        </CardTitle>
-        <CardDescription>
-          {isSignup
-            ? "Start building consistent daily habits."
-            : "Sign in to check off today's habits."}
-        </CardDescription>
+        <div className="space-y-1">
+          <CardTitle className="font-heading text-2xl font-semibold tracking-tight">
+            {isSignup ? "Create your account" : "Welcome back"}
+          </CardTitle>
+          <CardDescription className="text-sm">
+            {isSignup
+              ? "Start building steady daily habits."
+              : "Sign in to check off today's habits."}
+          </CardDescription>
+        </div>
       </CardHeader>
 
       <form action={formAction}>
         <CardContent className="space-y-4">
           {isSignup && (
-            <>
-              <div className="space-y-2">
-                <Label htmlFor="display_name">Name</Label>
-                <Input
-                  id="display_name"
-                  name="display_name"
-                  type="text"
-                  placeholder="Junaid"
-                  autoComplete="name"
-                />
-              </div>
-            </>
+            <div className="space-y-1.5">
+              <Label htmlFor="display_name">Name</Label>
+              <Input
+                id="display_name"
+                name="display_name"
+                type="text"
+                placeholder="Junaid"
+                autoComplete="name"
+              />
+            </div>
           )}
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
@@ -92,7 +92,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="password">Password</Label>
             <Input
               id="password"
@@ -108,20 +108,20 @@ export function AuthForm({ mode }: AuthFormProps) {
           {state.error && (
             <p
               role="alert"
-              className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              className="rounded-lg border border-destructive/25 bg-destructive/8 px-3 py-2 text-sm text-destructive"
             >
               {state.error}
             </p>
           )}
 
           {state.message && (
-            <p className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">
+            <p className="rounded-lg border border-primary/25 bg-accent px-3 py-2 text-sm text-accent-foreground">
               {state.message}
             </p>
           )}
         </CardContent>
 
-        <CardFooter className="flex flex-col gap-3 pt-2">
+        <CardFooter className="flex flex-col gap-3 pt-4">
           <Button type="submit" className="w-full" disabled={isPending}>
             {isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
             {isSignup ? "Create account" : "Sign in"}

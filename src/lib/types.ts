@@ -60,3 +60,19 @@ export type UserFile = {
 export type UserFileWithUrl = UserFile & {
   signedUrl: string | null;
 };
+
+export type SuggestedHabit = {
+  title: string;
+  type: HabitType;
+  target_value: number;
+  unit: string | null;
+};
+
+export type AssistantMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  suggested_habits: SuggestedHabit[] | null;
+  added_at: string | null;
+  created_at: string;
+};

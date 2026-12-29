@@ -3,11 +3,22 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getTodayInTimezone } from "@/lib/habits-stats";
-import type { HabitType } from "@/lib/types";
+import {
+  firstZodError,
+  habitBatchSchema,
+  habitFieldsSchema,
+  uuidSchema,
+} from "@/lib/validation";
+import type { HabitType, SuggestedHabit } from "@/lib/types";
 
 export type HabitActionResult = {
   error: string | null;
   success: boolean;
+};
+
+export type BatchHabitResult = {
+  error: string | null;
+  addedCount: number;
 };
 
 function parseHabitInput(formData: FormData):
@@ -18,38 +29,25 @@ function parseHabitInput(formData: FormData):
       unit: string | null;
     }
   | { error: string } {
-  const title = String(formData.get("title") ?? "").trim();
   const rawType = String(formData.get("type") ?? "boolean");
   const type: HabitType = rawType === "numeric" ? "numeric" : "boolean";
-  const rawTarget = Number(formData.get("target_value") ?? 1);
-  const rawUnit = String(formData.get("unit") ?? "").trim();
 
-  if (title.length < 1 || title.length > 80) {
-    return { error: "Habit name must be between 1 and 80 characters." };
-  }
+  const parsed = habitFieldsSchema.safeParse({
+    title: formData.get("title") ?? "",
+    type,
+    target_value: type === "boolean" ? 1 : formData.get("target_value") ?? 1,
+    unit: type === "boolean" ? null : formData.get("unit") ?? null,
+  });
 
-  if (type === "boolean") {
-    return {
-      title,
-      type,
-      target_value: 1,
-      unit: null,
-    };
-  }
-
-  if (!Number.isInteger(rawTarget) || rawTarget < 1 || rawTarget > 10000) {
-    return { error: "Target must be a whole number between 1 and 10,000." };
-  }
-
-  if (rawUnit.length > 24) {
-    return { error: "Unit must be 24 characters or fewer." };
+  if (!parsed.success) {
+    return { error: firstZodError(parsed.error) };
   }
 
   return {
-    title,
-    type,
-    target_value: rawTarget,
-    unit: rawUnit || null,
+    title: parsed.data.title,
+    type: parsed.data.type,
+    target_value: parsed.data.type === "boolean" ? 1 : parsed.data.target_value,
+    unit: parsed.data.type === "boolean" ? null : parsed.data.unit || null,
   };
 }
 
@@ -165,7 +163,7 @@ export async function deleteHabit(habitId: string): Promise<HabitActionResult> {
     return { error: "You must be signed in.", success: false };
   }
 
-  // Hard delete: permanently removes the row (and on Day 3, ON DELETE CASCADE removes its logs)
+  // Hard delete: permanently removes the row (ON DELETE CASCADE removes its logs)
   const { error } = await supabase
     .from("habits")
     .delete()
@@ -222,9 +220,6 @@ export async function upsertHabitLog(
 
   const todayIso = getTodayInTimezone(profile?.timezone ?? "UTC");
 
-  // UPSERT relies on UNIQUE (habit_id, log_date):
-  // - first check-in today -> INSERT a new row
-  // - tapping again today  -> UPDATE that same row's `value` and `updated_at`
   const { error } = await supabase.from("habit_logs").upsert(
     {
       habit_id: habitId,
@@ -242,4 +237,56 @@ export async function upsertHabitLog(
 
   revalidatePath("/");
   return { error: null, success: true };
+}
+
+/**
+ * Inserts a batch of user-confirmed habits (e.g. proposed by the AI assistant).
+ * Validates every item on the server and caps batch size at 10.
+ */
+export async function createHabitsBatch(
+  items: SuggestedHabit[],
+  messageId?: string
+): Promise<BatchHabitResult> {
+  const parsed = habitBatchSchema.safeParse(items);
+  if (!parsed.success) {
+    return { error: firstZodError(parsed.error), addedCount: 0 };
+  }
+
+  if (messageId && !uuidSchema.safeParse(messageId).success) {
+    return { error: "Invalid message ID.", addedCount: 0 };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "You must be signed in.", addedCount: 0 };
+  }
+
+  const rows = parsed.data.map((item) => ({
+    user_id: user.id,
+    title: item.title,
+    type: item.type,
+    target_value: item.type === "boolean" ? 1 : item.target_value,
+    unit: item.type === "boolean" ? null : item.unit || null,
+  }));
+
+  const { error } = await supabase.from("habits").insert(rows);
+
+  if (error) {
+    return { error: error.message, addedCount: 0 };
+  }
+
+  if (messageId) {
+    await supabase
+      .from("assistant_messages")
+      .update({ added_at: new Date().toISOString() })
+      .eq("id", messageId)
+      .eq("user_id", user.id);
+  }
+
+  revalidatePath("/");
+  return { error: null, addedCount: rows.length };
 }

@@ -81,16 +81,16 @@ export function HabitDialog({ open, onOpenChange, habit }: HabitDialogProps) {
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Tracking type</Label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setType("boolean")}
-                className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all ${
                   type === "boolean"
-                    ? "border-primary bg-primary/5 text-primary"
-                    : "border-border text-muted-foreground hover:bg-muted/50"
+                    ? "border-primary bg-accent text-accent-foreground"
+                    : "border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 }`}
               >
                 <CheckSquare className="size-4" />
@@ -99,10 +99,10 @@ export function HabitDialog({ open, onOpenChange, habit }: HabitDialogProps) {
               <button
                 type="button"
                 onClick={() => setType("numeric")}
-                className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all ${
                   type === "numeric"
-                    ? "border-primary bg-primary/5 text-primary"
-                    : "border-border text-muted-foreground hover:bg-muted/50"
+                    ? "border-primary bg-accent text-accent-foreground"
+                    : "border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 }`}
               >
                 <Hash className="size-4" />

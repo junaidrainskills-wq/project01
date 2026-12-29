@@ -1,16 +1,16 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { SAFE_IMAGE_MIMES, STORAGE_BUCKET } from "@/lib/storage-constants";
 import type { UserFile, UserFileWithUrl } from "@/lib/types";
 import { AppHeader } from "@/components/app-header";
 import { FileVault } from "@/components/file-vault";
+import { HabitAssistant } from "@/components/habit-assistant";
 import { RealtimeSync } from "@/components/realtime-sync";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -18,17 +18,18 @@ import {
 
 function FilesSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <div className="h-7 w-44 animate-pulse rounded-md bg-muted" />
-        <div className="h-4 w-80 animate-pulse rounded-md bg-muted" />
+    <div className="space-y-8">
+      <div className="flex items-end justify-between gap-4">
+        <div className="space-y-2">
+          <div className="h-4 w-28 animate-pulse rounded bg-muted" />
+          <div className="h-8 w-44 animate-pulse rounded-md bg-muted" />
+        </div>
+        <div className="h-4 w-12 animate-pulse rounded bg-muted" />
       </div>
-      <div className="h-44 animate-pulse rounded-xl border-2 border-dashed bg-muted/40" />
+      <div className="h-40 animate-pulse rounded-2xl border border-dashed bg-card" />
       <div className="grid gap-3 sm:grid-cols-2">
         {[0, 1].map((i) => (
-          <Card key={i}>
-            <CardContent className="h-28 animate-pulse py-4" />
-          </Card>
+          <div key={i} className="h-24 animate-pulse rounded-2xl border bg-card" />
         ))}
       </div>
     </div>
@@ -36,6 +37,7 @@ function FilesSkeleton() {
 }
 
 async function FilesContent() {
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },
@@ -93,23 +95,17 @@ async function FilesContent() {
   }));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">File Vault</h1>
-          <p className="text-sm text-muted-foreground">
-            Upload images, videos, PDFs, or any file into your private Supabase
-            Storage bucket.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <RealtimeSync userId={user.id} tables={["user_files"]} />
-          <Badge variant="secondary" className="gap-1">
-            <ShieldCheck className="size-3.5 text-emerald-600" />
-            Private · Signed URLs
-          </Badge>
-        </div>
+    <div className="space-y-8">
+      <div className="space-y-1">
+        <p className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <ShieldCheck className="size-3.5 text-primary" />
+          Private Vault
+        </p>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight">
+          Files
+        </h1>
       </div>
+      <RealtimeSync userId={user.id} tables={["user_files"]} />
 
       <FileVault userId={user.id} files={files} />
     </div>
@@ -118,13 +114,14 @@ async function FilesContent() {
 
 export default function FilesPage() {
   return (
-    <div className="min-h-screen bg-muted/30">
+    <div className="min-h-screen bg-background">
       <AppHeader activeTab="files" />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
         <Suspense fallback={<FilesSkeleton />}>
           <FilesContent />
         </Suspense>
       </main>
+      <HabitAssistant />
     </div>
   );
 }

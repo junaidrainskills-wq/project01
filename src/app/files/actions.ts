@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { MAX_FILE_SIZE_BYTES, STORAGE_BUCKET } from "@/lib/storage-constants";
+import { STORAGE_BUCKET } from "@/lib/storage-constants";
+import { firstZodError, recordFileSchema, uuidSchema } from "@/lib/validation";
 
 export type FileActionResult = {
   error: string | null;
@@ -33,39 +34,30 @@ export async function recordUploadedFile(
     return { error: "You must be signed in.", success: false };
   }
 
-  const trimmedName = input.file_name.trim().slice(0, 255);
-  if (!trimmedName) {
-    return { error: "File name is required.", success: false };
+  const parsed = recordFileSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: firstZodError(parsed.error), success: false };
   }
 
   // Enforce folder ownership in code too (mirrors Storage & DB RLS)
   const expectedPrefix = `${user.id}/`;
-  if (!input.storage_path.startsWith(expectedPrefix)) {
+  if (!parsed.data.storage_path.startsWith(expectedPrefix)) {
     return { error: "Invalid storage path.", success: false };
-  }
-
-  if (
-    !Number.isFinite(input.size_bytes) ||
-    input.size_bytes < 0 ||
-    input.size_bytes > MAX_FILE_SIZE_BYTES
-  ) {
-    return {
-      error: "File must be 50 MB or smaller.",
-      success: false,
-    };
   }
 
   const { error } = await supabase.from("user_files").insert({
     user_id: user.id,
-    storage_path: input.storage_path,
-    file_name: trimmedName,
-    mime_type: input.mime_type || "application/octet-stream",
-    size_bytes: Math.round(input.size_bytes),
+    storage_path: parsed.data.storage_path,
+    file_name: parsed.data.file_name,
+    mime_type: parsed.data.mime_type || "application/octet-stream",
+    size_bytes: Math.round(parsed.data.size_bytes),
   });
 
   if (error) {
     // Best-effort cleanup so we don't leave an orphan object in Storage
-    await supabase.storage.from(STORAGE_BUCKET).remove([input.storage_path]);
+    await supabase.storage
+      .from(STORAGE_BUCKET)
+      .remove([parsed.data.storage_path]);
     return { error: error.message, success: false };
   }
 
@@ -80,6 +72,9 @@ export async function getSignedFileUrl(
   fileId: string,
   download = false
 ): Promise<{ url: string | null; error: string | null }> {
+  if (!uuidSchema.safeParse(fileId).success) {
+    return { url: null, error: "Invalid file ID." };
+  }
   const supabase = await createClient();
   const {
     data: { user },
@@ -117,6 +112,9 @@ export async function getSignedFileUrl(
  * Deletes both the binary object from Supabase Storage and its row in public.user_files.
  */
 export async function deleteUserFile(fileId: string): Promise<FileActionResult> {
+  if (!uuidSchema.safeParse(fileId).success) {
+    return { error: "Invalid file ID.", success: false };
+  }
   const supabase = await createClient();
   const {
     data: { user },

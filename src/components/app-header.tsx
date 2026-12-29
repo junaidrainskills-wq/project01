@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Flame, FolderLock, LayoutDashboard, LogOut } from "lucide-react";
+import { Flame, LogOut } from "lucide-react";
 import { signOut } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
 
@@ -11,47 +11,59 @@ export function AppHeader({ activeTab }: AppHeaderProps) {
   const isFiles = activeTab === "files";
 
   return (
-    <header className="border-b bg-background">
-      <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3.5">
-        <div className="flex items-center gap-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Flame className="size-4" />
-            </div>
-            <span className="hidden text-lg font-semibold tracking-tight sm:inline">
-              Smart Habit Tracker
+    <header className="sticky top-0 z-30 border-b border-border/80 bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex items-center gap-6">
+          <Link
+            href="/"
+            className="flex items-center gap-2 transition-opacity hover:opacity-80"
+          >
+            <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
+              <Flame className="size-3.5" strokeWidth={2.25} />
+            </span>
+            <span className="hidden font-heading text-sm font-semibold tracking-tight sm:inline">
+              Habit Tracker
             </span>
           </Link>
 
           <nav className="flex items-center gap-1" aria-label="Main navigation">
             <Link
               href="/"
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors ${
+              className={`relative rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                 !isFiles
-                  ? "bg-muted text-foreground"
-                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <LayoutDashboard className="size-4" />
               Habits
+              {!isFiles && (
+                <span className="absolute inset-x-3 -bottom-[11px] h-[2px] rounded-full bg-primary" />
+              )}
             </Link>
             <Link
               href="/files"
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors ${
+              className={`relative rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                 isFiles
-                  ? "bg-muted text-foreground"
-                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <FolderLock className="size-4" />
               Files
+              {isFiles && (
+                <span className="absolute inset-x-3 -bottom-[11px] h-[2px] rounded-full bg-primary" />
+              )}
             </Link>
           </nav>
         </div>
 
         <form action={signOut}>
-          <Button variant="outline" size="sm" type="submit">
-            <LogOut className="mr-2 size-4" />
+          <Button
+            variant="ghost"
+            size="sm"
+            type="submit"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <LogOut className="mr-1.5 size-3.5" />
             Sign out
           </Button>
         </form>
