@@ -75,7 +75,7 @@ export async function signUp(
     return {
       error: null,
       message:
-        "Account created! Turn off 'Confirm email' in Supabase Auth settings for instant v1 login, or check your email inbox.",
+        "Account created! Please check your email inbox to confirm your account, then sign in.",
     };
   }
 
