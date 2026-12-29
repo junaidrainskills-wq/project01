@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "./env";
 
 const AUTH_ROUTES = ["/login", "/signup"];
+const PUBLIC_CALLBACK_PREFIX = "/auth/callback";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -36,7 +37,12 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+  const isCallbackRoute = pathname.startsWith(PUBLIC_CALLBACK_PREFIX);
   const isAuthRoute = AUTH_ROUTES.some((route) => pathname.startsWith(route));
+
+  if (isCallbackRoute) {
+    return supabaseResponse;
+  }
 
   if (!user && !isAuthRoute) {
     const loginUrl = request.nextUrl.clone();

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -51,11 +52,18 @@ export async function signUp(
     };
   }
 
+  const headerList = await headers();
+  const originHeader = headerList.get("origin");
+  const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
+  const proto = headerList.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
+  const origin = originHeader || (host ? `${proto}://${host}` : undefined);
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
+      emailRedirectTo: origin ? `${origin}/auth/callback` : undefined,
       // Saved to auth.users.raw_user_meta_data -> copied into public.profiles
       // by our Postgres trigger `handle_new_user()`!
       data: {

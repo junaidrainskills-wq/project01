@@ -23,9 +23,10 @@ const initialState: AuthActionState = {
 
 type AuthFormProps = {
   mode: "login" | "signup";
+  initialError?: string | null;
 };
 
-export function AuthForm({ mode }: AuthFormProps) {
+export function AuthForm({ mode, initialError = null }: AuthFormProps) {
   const isSignup = mode === "signup";
   async function handleAction(
     prevState: AuthActionState,
@@ -42,10 +43,10 @@ export function AuthForm({ mode }: AuthFormProps) {
       : await signIn(prevState, formData);
   }
 
-  const [state, formAction, isPending] = useActionState(
-    handleAction,
-    initialState
-  );
+  const [state, formAction, isPending] = useActionState(handleAction, {
+    ...initialState,
+    error: initialError,
+  });
 
   return (
     <Card className="w-full max-w-sm rounded-2xl border-border/80 shadow-sm">
