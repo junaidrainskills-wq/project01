@@ -79,7 +79,8 @@ export async function createHabit(
   });
 
   if (error) {
-    return { error: error.message, success: false };
+    console.error("createHabit failed:", error.message);
+    return { error: "Could not create habit. Please try again.", success: false };
   }
 
   revalidatePath("/");
@@ -91,6 +92,10 @@ export async function updateHabit(
   _prevState: HabitActionResult,
   formData: FormData
 ): Promise<HabitActionResult> {
+  if (!uuidSchema.safeParse(habitId).success) {
+    return { error: "Invalid habit ID.", success: false };
+  }
+
   const parsed = parseHabitInput(formData);
   if ("error" in parsed) {
     return { error: parsed.error, success: false };
@@ -118,7 +123,8 @@ export async function updateHabit(
     .eq("user_id", user.id);
 
   if (error) {
-    return { error: error.message, success: false };
+    console.error("updateHabit failed:", error.message);
+    return { error: "Could not update habit. Please try again.", success: false };
   }
 
   revalidatePath("/");
@@ -129,6 +135,10 @@ export async function toggleArchiveHabit(
   habitId: string,
   archive: boolean
 ): Promise<HabitActionResult> {
+  if (!uuidSchema.safeParse(habitId).success) {
+    return { error: "Invalid habit ID.", success: false };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -146,7 +156,11 @@ export async function toggleArchiveHabit(
     .eq("user_id", user.id);
 
   if (error) {
-    return { error: error.message, success: false };
+    console.error("toggleArchiveHabit failed:", error.message);
+    return {
+      error: "Could not update habit status. Please try again.",
+      success: false,
+    };
   }
 
   revalidatePath("/");
@@ -154,6 +168,10 @@ export async function toggleArchiveHabit(
 }
 
 export async function deleteHabit(habitId: string): Promise<HabitActionResult> {
+  if (!uuidSchema.safeParse(habitId).success) {
+    return { error: "Invalid habit ID.", success: false };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -171,7 +189,8 @@ export async function deleteHabit(habitId: string): Promise<HabitActionResult> {
     .eq("user_id", user.id);
 
   if (error) {
-    return { error: error.message, success: false };
+    console.error("deleteHabit failed:", error.message);
+    return { error: "Could not delete habit. Please try again.", success: false };
   }
 
   revalidatePath("/");
@@ -182,6 +201,10 @@ export async function upsertHabitLog(
   habitId: string,
   nextValue: number
 ): Promise<HabitActionResult> {
+  if (!uuidSchema.safeParse(habitId).success) {
+    return { error: "Invalid habit ID.", success: false };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -232,7 +255,8 @@ export async function upsertHabitLog(
   );
 
   if (error) {
-    return { error: error.message, success: false };
+    console.error("upsertHabitLog failed:", error.message);
+    return { error: "Could not save progress. Please try again.", success: false };
   }
 
   revalidatePath("/");
@@ -276,7 +300,8 @@ export async function createHabitsBatch(
   const { error } = await supabase.from("habits").insert(rows);
 
   if (error) {
-    return { error: error.message, addedCount: 0 };
+    console.error("createHabitsBatch failed:", error.message);
+    return { error: "Could not add habits. Please try again.", addedCount: 0 };
   }
 
   if (messageId) {

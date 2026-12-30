@@ -10,7 +10,9 @@ async function LoginContent({ searchParams }: LoginPageProps) {
   const initialError =
     params.error === "confirm_failed"
       ? "That confirmation link is invalid or has expired. Please try signing in or create a new account."
-      : null;
+      : params.error === "oauth_failed"
+        ? "Could not sign in with Google. Please try again."
+        : null;
 
   return <AuthForm mode="login" initialError={initialError} />;
 }

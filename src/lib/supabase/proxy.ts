@@ -45,6 +45,9 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (!user && !isAuthRoute) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     return NextResponse.redirect(loginUrl);

@@ -153,7 +153,11 @@ export async function GET() {
     .limit(MAX_HISTORY_LOAD);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error("Failed to load assistant history:", error.message);
+    return NextResponse.json(
+      { error: "Could not load chat history." },
+      { status: 500 }
+    );
   }
 
   const messages = ((data ?? []) as AssistantMessage[]).reverse();
@@ -176,7 +180,11 @@ export async function DELETE() {
     .eq("user_id", user.id);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error("Failed to clear assistant history:", error.message);
+    return NextResponse.json(
+      { error: "Could not clear chat history." },
+      { status: 500 }
+    );
   }
 
   return NextResponse.json({ success: true });

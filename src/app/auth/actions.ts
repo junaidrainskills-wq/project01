@@ -10,6 +10,16 @@ export type AuthActionState = {
   message: string | null;
 };
 
+async function getRequestOrigin(): Promise<string | undefined> {
+  const headerList = await headers();
+  const originHeader = headerList.get("origin");
+  const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
+  const proto =
+    headerList.get("x-forwarded-proto") ??
+    (host?.startsWith("localhost") ? "http" : "https");
+  return originHeader || (host ? `${proto}://${host}` : undefined);
+}
+
 export async function signIn(
   _prevState: AuthActionState,
   formData: FormData
@@ -52,11 +62,7 @@ export async function signUp(
     };
   }
 
-  const headerList = await headers();
-  const originHeader = headerList.get("origin");
-  const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
-  const proto = headerList.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
-  const origin = originHeader || (host ? `${proto}://${host}` : undefined);
+  const origin = await getRequestOrigin();
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -89,6 +95,24 @@ export async function signUp(
 
   revalidatePath("/", "layout");
   redirect("/");
+}
+
+export async function signInWithGoogle() {
+  const origin = await getRequestOrigin();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: origin ? `${origin}/auth/callback` : undefined,
+    },
+  });
+
+  if (error || !data.url) {
+    redirect("/login?error=oauth_failed");
+  }
+
+  redirect(data.url);
 }
 
 export async function signOut() {

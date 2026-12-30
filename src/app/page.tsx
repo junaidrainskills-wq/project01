@@ -15,6 +15,7 @@ import { InsightCards } from "@/components/insight-cards";
 import { HabitList } from "@/components/habit-list";
 import { HabitAssistant } from "@/components/habit-assistant";
 import { RealtimeSync } from "@/components/realtime-sync";
+import FadeContent from "@/components/FadeContent";
 import {
   Card,
   CardDescription,
@@ -122,14 +123,16 @@ async function DashboardContent() {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-1">
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          {readableDate}
-        </p>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">
-          Hi, {displayName}
-        </h1>
-      </div>
+      <FadeContent trigger="mount" duration={450} blur={4}>
+        <div className="space-y-1">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            {readableDate}
+          </p>
+          <h1 className="font-heading text-3xl font-semibold tracking-tight">
+            Hi, {displayName}
+          </h1>
+        </div>
+      </FadeContent>
       <RealtimeSync userId={user.id} tables={["habits", "habit_logs"]} />
 
       {loadError ? (
@@ -145,8 +148,12 @@ async function DashboardContent() {
         </Card>
       ) : (
         <>
-          <InsightCards insights={insights} />
-          <HabitList habits={habits} statsByHabit={statsByHabit} />
+          <FadeContent trigger="scroll" duration={500} delay={0.08} blur={4} once>
+            <InsightCards insights={insights} />
+          </FadeContent>
+          <FadeContent trigger="scroll" duration={550} delay={0.14} blur={4} once>
+            <HabitList habits={habits} statsByHabit={statsByHabit} />
+          </FadeContent>
         </>
       )}
     </div>

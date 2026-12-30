@@ -9,6 +9,7 @@ import { AppHeader } from "@/components/app-header";
 import { FileVault } from "@/components/file-vault";
 import { HabitAssistant } from "@/components/habit-assistant";
 import { RealtimeSync } from "@/components/realtime-sync";
+import FadeContent from "@/components/FadeContent";
 import {
   Card,
   CardDescription,
@@ -96,18 +97,22 @@ async function FilesContent() {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-1">
-        <p className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          <ShieldCheck className="size-3.5 text-primary" />
-          Private Vault
-        </p>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">
-          Files
-        </h1>
-      </div>
+      <FadeContent trigger="mount" duration={450} blur={4}>
+        <div className="space-y-1">
+          <p className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <ShieldCheck className="size-3.5 text-primary" />
+            Private Vault
+          </p>
+          <h1 className="font-heading text-3xl font-semibold tracking-tight">
+            Files
+          </h1>
+        </div>
+      </FadeContent>
       <RealtimeSync userId={user.id} tables={["user_files"]} />
 
-      <FileVault userId={user.id} files={files} />
+      <FadeContent trigger="scroll" duration={500} delay={0.08} blur={4} once>
+        <FileVault userId={user.id} files={files} />
+      </FadeContent>
     </div>
   );
 }

@@ -54,11 +54,12 @@ export async function recordUploadedFile(
   });
 
   if (error) {
+    console.error("recordUploadedFile failed:", error.message);
     // Best-effort cleanup so we don't leave an orphan object in Storage
     await supabase.storage
       .from(STORAGE_BUCKET)
       .remove([parsed.data.storage_path]);
-    return { error: error.message, success: false };
+    return { error: "Could not save file record. Please try again.", success: false };
   }
 
   revalidatePath("/files");
@@ -102,7 +103,8 @@ export async function getSignedFileUrl(
     });
 
   if (error || !data?.signedUrl) {
-    return { url: null, error: error?.message ?? "Could not create signed URL." };
+    if (error) console.error("createSignedUrl failed:", error.message);
+    return { url: null, error: "Could not create signed URL." };
   }
 
   return { url: data.signedUrl, error: null };
@@ -140,7 +142,8 @@ export async function deleteUserFile(fileId: string): Promise<FileActionResult> 
     .remove([file.storage_path]);
 
   if (storageError) {
-    return { error: storageError.message, success: false };
+    console.error("deleteUserFile storage remove failed:", storageError.message);
+    return { error: "Could not delete file. Please try again.", success: false };
   }
 
   const { error: dbError } = await supabase
@@ -150,7 +153,8 @@ export async function deleteUserFile(fileId: string): Promise<FileActionResult> 
     .eq("user_id", user.id);
 
   if (dbError) {
-    return { error: dbError.message, success: false };
+    console.error("deleteUserFile db delete failed:", dbError.message);
+    return { error: "Could not delete file record. Please try again.", success: false };
   }
 
   revalidatePath("/files");

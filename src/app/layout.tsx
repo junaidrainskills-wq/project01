@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import ClickSpark from "@/components/ClickSpark";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -30,7 +31,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${dmSans.variable} ${plusJakartaSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        {children}
+        <ClickSpark
+          sparkColor={["#1c6b47", "#3a8f65", "#d99b26"]}
+          sparkSize={9}
+          sparkRadius={22}
+          sparkCount={8}
+          duration={420}
+          easing="ease-out"
+          shape="line"
+          className="flex min-h-screen flex-col"
+        >
+          {children}
+        </ClickSpark>
       </body>
     </html>
   );
